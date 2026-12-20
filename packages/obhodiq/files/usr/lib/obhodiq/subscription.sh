@@ -586,7 +586,7 @@ sync_update_schedule() {
   if [ -n "${cron_expr:-}" ]; then
     {
       printf '%s\n' "$marker_begin"
-      printf '%s /usr/bin/obhodiq refresh-apply >/tmp/obhodiq-auto-update.log 2>&1\n' "$cron_expr"
+      printf '%s /usr/bin/obhodiq refresh-auto >/tmp/obhodiq-auto-update.log 2>&1\n' "$cron_expr"
       printf '%s\n' "$marker_end"
     } >> "$tmp_file"
   fi
@@ -629,7 +629,6 @@ fetch_subscription_with_profile() {
         --max-time 120 \
         --retry 2 \
         --retry-delay 1 \
-        --compressed \
         -A 'Happ/1.0' \
         -H 'Accept: */*' \
         -H 'User-Agent: Happ/1.0' \
@@ -648,7 +647,6 @@ fetch_subscription_with_profile() {
         --max-time 120 \
         --retry 1 \
         --retry-delay 1 \
-        --compressed \
         -A 'v2rayTun/1.0' \
         -H 'Accept: */*' \
         -H 'User-Agent: v2rayTun/1.0' \
@@ -669,7 +667,6 @@ fetch_subscription_with_profile() {
         --max-time 120 \
         --retry 1 \
         --retry-delay 1 \
-        --compressed \
         -A 'Mozilla/5.0' \
         -H 'Accept: */*' \
         -H 'User-Agent: Mozilla/5.0' \
@@ -1260,6 +1257,33 @@ EOF
     }'
 }
 
+# Compare ordered literal IPv4 endpoints only. Unknown schemes, hostnames and
+# IPv6 fall back to the existing full-URL comparison rather than guessing.
+same_vless_ipv4_list() {
+  local previous_ips new_ips
+  previous_ips="$(printf '%s\n' "$1" | vless_ipv4_list)" || return 1
+  new_ips="$(printf '%s\n' "$2" | vless_ipv4_list)" || return 1
+  [ -n "$previous_ips" ] && [ "$previous_ips" = "$new_ips" ]
+}
+
+vless_ipv4_list() {
+  awk '
+    {
+      if ($0 !~ /^vless:\/\/[^@\/?#[:space:]]+@/) exit 1
+      target = $0
+      sub(/^vless:\/\/[^@]+@/, "", target)
+      sub(/[?#].*$/, "", target)
+      if (target !~ /^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:[0-9]+$/) exit 1
+      split(target, endpoint, ":")
+      if (endpoint[2] < 1 || endpoint[2] > 65535) exit 1
+      split(endpoint[1], octets, ".")
+      for (k=1; k<=4; k++)
+        if (octets[k] > 255 || length(octets[k]) > 3 || octets[k] ~ /^0[0-9]/) exit 1
+      print endpoint[1]
+    }
+  '
+}
+
 apply_podkop_config() {
   require_jq || return 1
   init_storage_files
@@ -1289,7 +1313,7 @@ apply_podkop_config() {
   enabled_links="$(
     jq -r '.servers[] | select(.excluded != true and (.unsupported // false) != true and (.transport // "") != "xhttp") | .url' "$PARSED_FILE"
   )"
-  if [ "${1:-}" = "--skip-unchanged" ]; then
+  if [ "${1:-}" = "--skip-unchanged" ] || [ "${1:-}" = "--skip-same-ip" ]; then
     local refresh_reason="" refresh_live refresh_list refresh_delimiter
     if [ -z "$enabled_links" ]; then
       # A downloaded feed can parse successfully but contain no usable links.
@@ -1302,13 +1326,16 @@ apply_podkop_config() {
       [ -z "$("$UCI_BIN" -q get "podkop.${section_name}.proxy_string" 2>/dev/null || true)" ]; then
       refresh_delimiter='
 '
-      if refresh_list="$("$UCI_BIN" -q -d "$refresh_delimiter" get "podkop.${section_name}.urltest_proxy_links")" &&
-        [ "$refresh_list" = "$enabled_links" ] &&
+      if refresh_list="$("$UCI_BIN" -q -d "$refresh_delimiter" get "podkop.${section_name}.urltest_proxy_links")"; then
+        if [ "${1:-}" = "--skip-same-ip" ] && same_vless_ipv4_list "$refresh_list" "$enabled_links"; then
+          refresh_reason="same_ip"
+        elif [ "$refresh_list" = "$enabled_links" ] &&
         refresh_live="$(podkop_exec clash_api get_proxies 2>/dev/null)" &&
         [ -n "$desired_proxy" ] &&
         printf '%s\n' "$refresh_live" | jq -e --arg target "$desired_proxy" \
           '.proxies["main-out"].now == $target' >/dev/null 2>&1; then
-        refresh_reason="unchanged"
+          refresh_reason="unchanged"
+        fi
       fi
     fi
 

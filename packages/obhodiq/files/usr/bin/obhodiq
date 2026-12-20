@@ -53,6 +53,17 @@ run_refresh_apply() {
   fetch_subscription && parse_subscription && apply_podkop_config --skip-unchanged
 }
 
+run_refresh_auto() {
+  local previous_source configured_source
+  previous_source="$(jq -er '.source_url | strings' "$PARSED_FILE" 2>/dev/null || true)"
+  configured_source="$(config_get main subscription_url '')"
+  if [ -n "$configured_source" ] && [ "$previous_source" = "$configured_source" ]; then
+    fetch_subscription && parse_subscription && apply_podkop_config --skip-same-ip
+  else
+    fetch_subscription && parse_subscription && apply_podkop_config --skip-unchanged
+  fi
+}
+
 run_select_best_apply() {
   select_best_server && apply_podkop_config
 }
@@ -69,6 +80,9 @@ case "$cmd" in
     ;;
   refresh-apply)
     with_lock_wait /var/run/obhodiq/command.lock 90 run_refresh_apply
+    ;;
+  refresh-auto)
+    with_lock_wait /var/run/obhodiq/command.lock 90 run_refresh_auto
     ;;
   select-best)
     with_lock_wait /var/run/obhodiq/command.lock 45 select_best_server
@@ -203,6 +217,7 @@ Usage:
   obhodiq parse
   obhodiq refresh
   obhodiq refresh-apply
+  obhodiq refresh-auto
   obhodiq select-best
   obhodiq select-best-apply
   obhodiq refresh-latency
