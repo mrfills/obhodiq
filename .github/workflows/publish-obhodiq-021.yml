@@ -1,0 +1,23 @@
+name: Publish Obhodiq 0.2.1
+on:
+  push:
+    branches:
+      - release-0.2.1
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Publish verified packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cd release-assets
+          sha256sum *.apk *.ipk install-obhodiq.sh > SHA256SUMS
+          gh release create v0.2.1 install-obhodiq.sh *.apk *.ipk SHA256SUMS --target "$GITHUB_SHA" --title 'Obhodiq 0.2.1' --notes 'Версия форка mrfills: опциональная проверка раз в 3 минуты; при том же IPv4 рабочая ссылка VLESS не меняется и Podkop не перезапускается. Для нового OpenWrt с установленным Podkop запусти install-obhodiq.sh: он сам выберет apk или opkg.'
