@@ -8,13 +8,17 @@ Obhodiq — это дополнение для [Podkop](https://github.com/itdog
 
 ## Установка сборки mrfills
 
-На чистом OpenWrt с уже установленным [Podkop](https://github.com/itdoginfo/podkop) выполни по SSH от root:
+Одна команда для установки, обновления и удаления. Выполни по SSH от root на OpenWrt:
 
 ```sh
-wget -O /tmp/obh.sh https://raw.githubusercontent.com/mrfills/obhodiq/v0.2.1/release-assets/install-obhodiq.sh && sh /tmp/obh.sh
+wget -O /tmp/obh.sh https://raw.githubusercontent.com/mrfills/obhodiq/main/manage.sh && sh /tmp/obh.sh
 ```
 
-[Релиз 0.2.1](https://github.com/mrfills/obhodiq/releases/tag/v0.2.1) сам выбирает пакеты для `apk` или `opkg`. В меню **Сервисы → Obhodiq** можно выбрать **«Каждые 3 минуты»**. При плановой проверке того же IPv4 рабочая ссылка VLESS остаётся прежней и Podkop не перезапускается. Установщик предназначен для чистой установки, а не для замены уже установленного Obhodiq.
+- Если Obhodiq ещё нет, скрипт установит [версию 0.2.1](https://github.com/mrfills/obhodiq/releases/tag/v0.2.1). Для установки заранее нужен [Podkop](https://github.com/itdoginfo/podkop).
+- Если Obhodiq уже есть, выбери **1 — обновить**, **2 — удалить**, **0 — отменить**. Перед обновлением или подтверждённым удалением скрипт сохраняет настройки в `/root/obhodiq-backup.*`. Текущую или более новую версию не перезаписывает.
+- При обновлении сохраняются подписка и расписание, при удалении Podkop остаётся установлен. Файлы резервной копии могут содержать данные подписки, поэтому не публикуй их.
+
+В **Сервисы → Obhodiq** можно включить интервал **«Каждые 3 минуты»**. При плановой проверке того же IPv4 рабочая ссылка VLESS остаётся прежней и Podkop не перезапускается.
 
 ## Оглавление
 
