@@ -71,3 +71,10 @@ test_case --skip-same-ip "$host1" "$host2" apply 'hostname falls back to origina
 test_case --skip-same-ip "$(printf '%s\n%s' "$old" "$other")" "$same" apply 'removed endpoint applies'
 test_case --skip-same-ip "$(printf '%s\n%s' "$old" "$other")" "$(printf '%s\n%s' "$other" "$same")" apply 'reordered endpoint list applies'
 test_case --skip-same-ip "$(printf '%s\n%s' "$old" "$host1")" "$(printf '%s\n%s' "$same" "$host2")" apply 'mixed list falls back'
+
+# The short interval is optional; existing or invalid settings retain their mapping.
+[ "$(normalize_update_schedule 3m)" = 3m ]
+[ "$(update_schedule_to_cron 3m)" = '*/3 * * * *' ]
+[ "$(update_schedule_to_cron 30m)" = '*/30 * * * *' ]
+[ "$(update_schedule_to_cron invalid)" = '' ]
+printf 'OK three-minute and existing schedule mappings\n'

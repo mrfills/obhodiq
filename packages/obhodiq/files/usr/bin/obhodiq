@@ -114,7 +114,7 @@ case "$cmd" in
     ;;
   set-update-schedule)
     [ $# -ge 2 ] || {
-      log_msg "usage: obhodiq set-update-schedule <never|30m|1h|3h|6h|12h|24h>"
+      log_msg "usage: obhodiq set-update-schedule <never|3m|30m|1h|3h|6h|12h|24h>"
       exit 1
     }
     set_update_schedule "$2"
@@ -226,7 +226,7 @@ Usage:
   obhodiq get-enabled
   obhodiq get-lang
   obhodiq set-url <subscription-url>
-  obhodiq set-update-schedule <never|30m|1h|3h|6h|12h|24h>
+  obhodiq set-update-schedule <never|3m|30m|1h|3h|6h|12h|24h>
   obhodiq set-enabled <0|1>
   obhodiq set-enabled-map <json>
   obhodiq set-disabled-ids <csv>

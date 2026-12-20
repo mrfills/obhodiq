@@ -541,7 +541,7 @@ get_update_schedule() {
 normalize_update_schedule() {
   schedule="${1:-never}"
   case "$schedule" in
-    never|30m|1h|3h|6h|12h|24h)
+    never|3m|30m|1h|3h|6h|12h|24h)
       printf '%s\n' "$schedule"
       ;;
     *)
@@ -553,6 +553,7 @@ normalize_update_schedule() {
 update_schedule_to_cron() {
   schedule="$(normalize_update_schedule "${1:-never}")"
   case "$schedule" in
+    3m) printf '%s\n' '*/3 * * * *' ;;
     30m) printf '%s\n' '*/30 * * * *' ;;
     1h) printf '%s\n' '0 * * * *' ;;
     3h) printf '%s\n' '0 */3 * * *' ;;

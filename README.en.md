@@ -248,6 +248,7 @@ Auto-update uses cron scheduling, not "time since you selected it".
 
 Current schedule:
 
+- `3 minutes` — every three minutes by the router clock
 - `30 minutes` — at minute `00` and `30` of every hour
 - `1 hour` — at the start of every hour
 - `3 hours` — at `00:00`, `03:00`, `06:00`, `09:00`, `12:00`, `15:00`, `18:00`, `21:00`

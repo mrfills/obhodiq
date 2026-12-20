@@ -5,6 +5,7 @@ var UI_LANG = 'en';
 var I18N = {
   en: {
     none: 'none',
+    every_3m: 'Every 3 minutes',
     every_30m: 'Every 30 minutes',
     every_1h: 'Every hour',
     every_3h: 'Every 3 hours',
@@ -107,6 +108,7 @@ var I18N = {
   },
   ru: {
     none: 'нет',
+    every_3m: 'Каждые 3 минуты',
     every_30m: 'Каждые 30 минут',
     every_1h: 'Каждый час',
     every_3h: 'Каждые 3 часа',
@@ -327,6 +329,7 @@ function formatPing(value) {
 
 function scheduleLabel(value) {
   switch (value) {
+    case '3m': return t('every_3m');
     case '30m': return t('every_30m');
     case '1h': return t('every_1h');
     case '3h': return t('every_3h');
@@ -603,6 +606,7 @@ return view.extend({
       style: 'width:180px;min-width:180px;height:42px;padding:0 12px;border-radius:12px;border:1px solid #334056;background:#111722;color:#eef4ff;'
     }, [
       el('option', { value: 'never' }, [t('never')]),
+      el('option', { value: '3m' }, [t('every_3m')]),
       el('option', { value: '30m' }, [t('every_30m')]),
       el('option', { value: '1h' }, [t('every_1h')]),
       el('option', { value: '3h' }, [t('every_3h')]),
@@ -1091,7 +1095,7 @@ return view.extend({
       setUiLang(data.lang || 'en');
       updateStaticTexts();
       scheduleSelect.innerHTML = '';
-      ['never', '30m', '1h', '3h', '6h', '12h', '24h'].forEach(function (value) {
+      ['never', '3m', '30m', '1h', '3h', '6h', '12h', '24h'].forEach(function (value) {
         scheduleSelect.appendChild(el('option', { value: value }, [scheduleLabel(value)]));
       });
       scheduleSelect.value = data.update_schedule || state.updateSchedule || 'never';
